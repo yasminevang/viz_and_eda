@@ -1,0 +1,265 @@
+---
+title: "viz_1"
+output: github_document
+---
+
+```{r}
+install.packages("devtools")
+devtools::install_github("p8105/p8105.datasets")
+```
+
+
+```{r}
+library(tidyverse)
+library(ggridges)
+library(p8105.datasets)
+
+```
+
+Import weather data
+
+
+```{r}
+data("weather_df")
+```
+
+making our first plot :)
+
+```{r}
+
+ggplot(data = weather_df, mapping = aes (x = tmin, y = tmax))+
+  geom_point()
+
+```
+
+
+```{r}
+weather_df |> 
+  ggplot(aes(x = tmin, y = tmax))+
+  geom_point()
+```
+
+
+
+```{r}
+ggp_weather_scatterplot =
+  weather_df |> 
+  ggplot(aes(x = tmin, y = tmax))+
+  geom_point()
+
+ggp_weather_scatterplot
+
+```
+
+CHeck that some rows are missing
+
+```{r}
+
+weather_df |> 
+  filter(is.na(tmax))
+
+```
+
+##Fancier scatterplots!
+
+```{r}
+weather_df |> 
+  ggplot(aes(x = tmin, y = tmax, color = name)) +
+  geom_point(aes (color = name), alpha = 0.3) +
+  geom_smooth(se = FALSE)
+
+
+```
+
+where you define aethetics can matter
+
+```{r}
+weather_df |> 
+  ggplot(aes(x = tmin, y = tmax))+
+  geom_point (aes(color = name, size = prcp), alpha = 0.3)+
+  geom_smooth(se = FALSE)
+
+```
+
+use faceting real quick
+
+```{r}
+weather_df |> 
+  ggplot(aes(x = tmin, y = tmax))+
+  geom_point (aes(color = nameOfClass()), alpha = 0.3)+
+  geom_smooth(se = FALSE) +
+  facet_grid(. ~ name)
+
+```
+
+lets make a somewhat more interesting scatterplot
+
+```{r}
+weather_df |> 
+  ggplot(aes(x = tmin, y = tmax, color = name))+
+  geom_point (aes(size = prcp), alpha = 0.3)+
+  geom_smooth(se = FALSE) +
+  facet_grid(. ~ name)
+
+```
+
+
+LA plot:
+
+```{r}
+weather_df |> 
+  filter(name == "CentralPark_NY") |> 
+  mutate(
+    tmax_fahr = tmax * (9 / 5) + 32,
+    tmin_fahr = tmin * (9 / 5) + 32) |> 
+  ggplot(aes(x = tmin_fahr, y = tmax_fahr)) +
+  geom_point(alpha = .5) + 
+  geom_smooth(method = "lm", se = FALSE)
+```
+
+```{r}
+weather_df |> 
+  ggplot(aes(x = tmin, y = tmax, color = name, shape = name))+
+  geom_smooth(se = FALSE) +
+  geom_point()
+
+```
+
+
+```{r}
+weather_df |> 
+  ggplot(aes(x = tmin, y = tmax)) +
+  geom_hex()
+```
+
+```{r}
+weather_df |> 
+  ggplot(aes(x = tmin, y = tmax)) +
+  geom_point(color = purple)
+
+```
+
+## Univariate plots
+
+```{r}
+
+weather_df |> 
+  ggplot(aes(x = tmin)) +
+  geom_histogram( color = "white", fill = "red")
+```
+
+
+```{r}
+
+weather_df |> 
+  ggplot(aes(x = tmin, color = name))+
+  geom_histogram()
+
+weather_df |> 
+  ggplot(aes(x = tmin, fill = name))+
+  geom_histogram()
+
+```
+
+```{r}
+weather_df |> 
+  ggplot(aes(x = tmin, fill = name))+
+  geom_histogram() +
+  facet_grid(name ~ .)
+
+
+```
+
+maybe a density plot
+
+```{r}
+weather_df |> 
+  ggplot(aes(x = tmin, fill = name))+
+  geom_density(alpha = 0.2)
+
+
+```
+
+
+```{r}
+weather_df |> 
+  ggplot(aes(x = tmin, y = tmin))+
+  geom_boxplot(aes(fill = name))
+
+```
+
+violin plots
+
+```{r}
+weather_df |> 
+  ggplot(aes(x = tmin, y = tmax))+
+  geom_violin()
+```
+
+ridge plot
+
+```{r}
+
+weather_df |>
+  ggplot(aes(x = tmin, y = name)) +
+  geom_density_ridges()
+
+```
+
+
+
+LA univarate plots
+
+Learning assess
+
+```{r}
+
+weather_df |> 
+  ggplot(aes(x = prcp, fill = name)) +
+  geom_density()
+
+weather_df |> 
+  ggplot(aes(x = prcp, fill = name)) +
+  geom_histogram()+
+  facet_grid(name ~ .)
+
+weather_df |> 
+  ggplot(aes(x = prcp, fill = name)) +
+  geom_density()
+
+weather_df |> 
+  filter(prcp> 5, prcp < 1000) |> 
+  ggplot(aes(x = prcp, fill = name)) +
+  geom_density(alpha = 0.2)
+
+```
+
+## Saving and embedding plots
+
+saving plots
+
+```{r}
+ggp_weather_violin =
+  weather_df |> 
+  ggplot(aes(x = name, y = tmin, fill = name)) +
+  geom_violin()
+
+ggp_weather_violin
+
+ggsave("plots/violin_plot.pdf", ggp_weather_violin,
+       width = 8, height = 6)
+
+```
+
+embedding plots
+```{r, fig.width= 6, fig.height= 4}
+ggp_weather_violin
+
+```
+
+
+
+
+
+
+
